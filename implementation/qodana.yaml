@@ -1,0 +1,13 @@
+version: "1.0"
+
+linter: qodana-jvm-community
+withinDocker: "false"
+projectJDK: "21"
+
+profile:
+  name: qodana.recommended
+
+exclude:
+  - name: All
+    paths:
+      - "**/target/**"

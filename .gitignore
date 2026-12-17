@@ -1,1 +1,89 @@
 *.drawio
+# ---------- Maven ----------
+target/
+dependency-reduced-pom.xml
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+release.properties
+
+# ---------- Code coverage / report di test ----------
+jacoco.exec
+*.exec
+hs_err_pid*
+
+# ---------- Java ----------
+*.class
+*.jar
+*.war
+*.ear
+!.mvn/wrapper/maven-wrapper.jar
+
+# ---------- Log di FARIS (DG_07) ----------
+*.log
+logs/
+
+# ---------- Dati locali: copia SQLite e backup ----------
+*.db
+*.sqlite
+*.sqlite3
+*.db-journal
+backup/
+backups/
+
+# ---------- Configurazione locale e segreti (password DB, ecc.) ----------
+application-local.yml
+application-local.yaml
+application-local.properties
+*.local.properties
+.env
+.env.*
+
+# ---------- Output di packaging (jpackage) ----------
+dist/
+installer/
+
+# ---------- IntelliJ IDEA ----------
+.idea/
+*.iml
+*.iws
+*.ipr
+out/
+
+# ---------- VS Code ----------
+.vscode/
+
+# ---------- Eclipse / STS ----------
+.classpath
+.project
+.settings/
+.factorypath
+bin/
+
+# ---------- NetBeans ----------
+nbproject/private/
+nbbuild/
+nbdist/
+.nb-gradle/
+
+# ---------- Sistema operativo ----------
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ---------- Temporanei ----------
+*.tmp
+*.bak
+*.swp
+*~
+
+# ---------- SQLite WAL mode ----------
+*.db-wal
+*.db-shm
+
+# ---------- Qodana (cache locale) ----------
+.qodana/
+
+# ---------- Maven Wrapper temporanei ----------
+.mvn/timing.properties
