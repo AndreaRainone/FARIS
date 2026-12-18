@@ -37,6 +37,8 @@ public class LLMException extends FarisException {
      */
     public LLMException(String messaggio, boolean timeout, String testoParziale, Throwable causa){
         super(timeout ? CODICE_TIMEOUT : CODICE_ERRORE, messaggio, causa);
+        this.timeout = timeout;
+        this.testoParziale = testoParziale;
     }
 
     /**

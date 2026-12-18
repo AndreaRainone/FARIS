@@ -19,7 +19,7 @@ public class Interesse {
     /**
      * Tag di sistema assegnato da {@code SYNC} quando l'LLM non riesce a categorizzare
      */
-    private static final String TAG_ALTRO = "ALTRO";
+    public static final String TAG_ALTRO = "ALTRO";
 
     private String tag;
     private String nomeInteresse;
@@ -52,6 +52,15 @@ public class Interesse {
      */
     public boolean isRadice(){
         return parentTag == null || parentTag.isBlank();
+    }
+
+    /**
+     * Indica se l'interesse corrisponde al fallback {@link #TAG_ALTRO}
+     *
+     * @return {@code true} se {@code parentTag} è assente o vuoto, {@code false} altrimenti
+     */
+    public boolean isAltro(){
+        return TAG_ALTRO.equalsIgnoreCase(tag);
     }
 
     /**

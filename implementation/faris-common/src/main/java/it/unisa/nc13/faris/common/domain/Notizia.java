@@ -217,7 +217,7 @@ public class Notizia {
      * @param note lista delle note
      */
     public void setNote(List<NotaEsperto> note) {
-        this.note = note;
+        this.note = (note != null) ? new ArrayList<>(note) : new ArrayList<>();
     }
 
     @Override

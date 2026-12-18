@@ -13,7 +13,7 @@ public class AutenticazioneException extends FarisException {
     /**
      * Codice errore standard di autenticazione
      */
-    private static final String CODICE = "AUTENTICAZIONE_FALLITA";
+    public static final String CODICE = "AUTENTICAZIONE_FALLITA";
 
     /**
      * Crea un'eccezione di autenticazione
