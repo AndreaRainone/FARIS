@@ -18,6 +18,8 @@ public class ValidazioneException extends FarisException {
 
     /**
      * Crea eccezione validazione
+     *
+     * @param messaggio descrizione errore
      */
     public ValidazioneException(String messaggio){
         super(CODICE, messaggio);

@@ -2,7 +2,6 @@ package it.unisa.nc13.faris.common.dto.bacheca;
 
 import it.unisa.nc13.faris.common.domain.NotaEsperto;
 
-import java.nio.file.DirectoryNotEmptyException;
 import java.time.LocalDateTime;
 import java.util.List;
 

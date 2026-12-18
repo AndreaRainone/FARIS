@@ -14,7 +14,7 @@ public class OfflineModeException extends FarisException {
     /**
      * Codice standard per operazioni non consentite offline
      */
-    public static final String CODICE = "OFFLINE_MOD";
+    public static final String CODICE = "OFFLINE_MODE";
 
     /**
      * Crea un'eccezione per modalità offline

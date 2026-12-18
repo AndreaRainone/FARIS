@@ -48,7 +48,7 @@ public class Interesse {
     /**
      * Indica se l'interesse è una categoria radice del catalogo
      *
-     * @return {@code true} se il tag è {@code ALTRO}, {@code false} altrimenti
+     * @return {@code true} se {@code parentTag} è assente o vuoto, {@code false} altrimenti
      */
     public boolean isRadice(){
         return parentTag == null || parentTag.isBlank();
@@ -57,7 +57,7 @@ public class Interesse {
     /**
      * Indica se l'interesse corrisponde al fallback {@link #TAG_ALTRO}
      *
-     * @return {@code true} se {@code parentTag} è assente o vuoto, {@code false} altrimenti
+     * @return {@code true} se il tag è {@code ALTRO}, {@code false} altrimenti
      */
     public boolean isAltro(){
         return TAG_ALTRO.equalsIgnoreCase(tag);
