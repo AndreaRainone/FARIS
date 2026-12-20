@@ -15,7 +15,7 @@ public class AutorizzazioneException extends FarisException {
     /**
      * Codice errore di autorizzazione negata
      */
-    public static final String CODICE = "AUTORIZZAZIONE NEGATA";
+    public static final String CODICE = "AUTORIZZAZIONE_NEGATA";
 
     /**
      * Crea un'eccezione di autorizzazione

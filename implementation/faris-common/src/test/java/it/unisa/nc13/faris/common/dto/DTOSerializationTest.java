@@ -19,7 +19,9 @@ import it.unisa.nc13.faris.common.dto.utente.AbilitaEspertoRequest;
 import it.unisa.nc13.faris.common.dto.utente.ModificaProfiloRequest;
 import it.unisa.nc13.faris.common.dto.utente.RegistrazioneRequest;
 import it.unisa.nc13.faris.common.dto.utente.UtenteDTO;
+import it.unisa.nc13.faris.common.dto.chat.MessaggioChatDTO;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 
@@ -31,6 +33,7 @@ import java.util.Set;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class DTOSerializationTest {
 
@@ -69,7 +72,9 @@ public class DTOSerializationTest {
                 nota,
                 new NotaRequest("Nuovo commento"),
                 notizia,
-                new LocaleDTO(List.of(radice, foglia), List.of(sorgente), List.of(notizia), List.of(nota))
+                new LocaleDTO(List.of(radice, foglia), List.of(sorgente), List.of(notizia), List.of(nota)),
+                new MessaggioChatDTO(MessaggioChatDTO.Mittente.UTENTE, "Riassumi l'aritocolo", LocalDateTime.of(2026, 12, 17, 19, 30)),
+                new MessaggioChatDTO(MessaggioChatDTO.Mittente.ASSISTENTE, "Ecco i punti chiave", LocalDateTime.of(2026,12, 12, 19, 31))
 
         );
 
@@ -81,6 +86,14 @@ public class DTOSerializationTest {
         String json = mapper.writeValueAsString(originale);
         Object deserializzato = mapper.readValue(json, originale.getClass());
         assertEquals(originale, deserializzato);
+    }
+
+    @Test
+    void messaggioChatRifiutaCampiNull(){
+        LocalDateTime now = LocalDateTime.of(2026, 12, 17, 19, 30);
+        assertThrows(NullPointerException.class, () -> new MessaggioChatDTO(null, "testo", now));
+        assertThrows(NullPointerException.class, () -> new MessaggioChatDTO(MessaggioChatDTO.Mittente.UTENTE, null, now));
+        assertThrows(NullPointerException.class, () -> new MessaggioChatDTO(MessaggioChatDTO.Mittente.UTENTE, "testo", null));
     }
 
 }
