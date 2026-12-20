@@ -1,12 +1,20 @@
 package it.unisa.nc13.faris.common.port;
 
 import it.unisa.nc13.faris.common.dto.auth.SessioneDTO;
+import it.unisa.nc13.faris.common.dto.bacheca.InteresseDTO;
+import it.unisa.nc13.faris.common.dto.bacheca.NotaEspertoDTO;
+import it.unisa.nc13.faris.common.dto.bacheca.NotaRequest;
+import it.unisa.nc13.faris.common.dto.bacheca.NotiziaDTO;
+import it.unisa.nc13.faris.common.dto.feed.NuovaSorgenteRequest;
+import it.unisa.nc13.faris.common.dto.feed.SorgenteFeedDTO;
+import it.unisa.nc13.faris.common.dto.feed.StatoSincronizzazioneDTO;
 import it.unisa.nc13.faris.common.dto.utente.AbilitaEspertoRequest;
 import it.unisa.nc13.faris.common.dto.utente.ModificaProfiloRequest;
 import it.unisa.nc13.faris.common.dto.utente.RegistrazioneRequest;
 import it.unisa.nc13.faris.common.dto.utente.UtenteDTO;
 import it.unisa.nc13.faris.common.exception.*;
 
+import java.util.List;
 import java.util.Set;
 
 /**
@@ -189,5 +197,172 @@ public interface ArchivioPort {
      * @throws ArchivioException in caso di errore di aggiornamento
      */
     void cancellaAccount(Integer idUtente);
+
+    /* ====================================================
+                SORGENTE FEED (GSF -> PER -> SYNC)
+       ==================================================== */
+
+    /**
+     * Recuper le sorgenti RSS attualmente seguite dall'utente
+     *
+     * @param idUtente identificativo utente
+     * @return lista delle sorgenti seguite (personali e predefinite)
+     * @throws SessioneScadutaException se la sessione online è scaduta
+     * @throws ArchivioException in caso di errore durante la lettura dell'archivio
+     */
+    List<SorgenteFeedDTO> getSorgentiSeguite(Integer idUtente);
+
+    /**
+     * Invia al sottosistema {@code SYNC} la richiesta di validazione, salvataggio
+     * e prima sincronizzazione di una nuova sorgente RSS per l'utente che lo richiede
+     *
+     * @param idUtente identificativo utente
+     * @param request URL e nome nuova sorgente RSS/Atom
+     * @return stato iniziale del ciclo di sincronizzazione avviato
+     * @throws  OfflineModeException se il client è offline
+     * @throws SessioneScadutaException se il token di sessione è scaduto
+     * @throws FeedNonValidoException se l'URL non è valido o non espone il feed RSS/Atom
+     * @throws ConflittoDatiException se la sorgente è già seguita dall'utente
+     * @throws  ConnessioneServerException se il server remoto non è raggiungibile
+     * @throws ArchivioException in aso di errore di persistenza
+     */
+    StatoSincronizzazioneDTO aggiungiSorgente(Integer idUtente, NuovaSorgenteRequest request);
+
+    /**
+     * Rimuove una sorgente feed dalla lista delle fonti seguite dall'utente indicato
+     *
+     * @param idUtente identificativo utente
+     * @param idSorgente identificativo sorgente da rimuovere
+     * @throws OfflineModeException se il client è offline
+     * @throws  SessioneScadutaException se il token di sessione è scaduto
+     * @throws RisorsaNonTrovataException se la sorgente non risulta associata all'utente
+     * @throws ConnessioneServerException se il server remoto non è raggiungibile
+     * @throws  ArchivioException in caso di errore durante la rimozione
+     */
+    void eliminaSorgente(Integer idUtente, Integer idSorgente);
+
+    /**
+     * Avvia la sincronizzazione manuale asincrona delle sorgenti seguite
+     * dall'utente indicato nel sottosistema {@code SYNC}
+     *
+     * @param idUtente identificativo utente
+     * @return stato iniziale ciclo di sincronizzazione avviato
+     * @throws OfflineModeException se il client è offline
+     * @throws SessioneScadutaException se il token di sessione è scaduto
+     * @throws ConnessioneServerException se il server remoto non è raggiungibile
+     * @throws ArchivioException in caso di errore di avvio
+     */
+    StatoSincronizzazioneDTO avviaSincronizzazioneManuale(Integer idUtente);
+
+    /**
+     * Interroga {@code SYNC} sullo stato di avanzamento di una sincronizzazione asincrona
+     *
+     * @param idSincronizzazione identificativo ciclo di sincronizzazione
+     * @return stato corrente {@code IN_CORSO}, {@code COMPLETATA} o {@code FALLITA}
+     * @throws OfflineModeException se il client è offline
+     * @throws SessioneScadutaException se il token di sessione è scaduto
+     * @throws  RisorsaNonTrovataException se l'identificativo non corrisponde ad alcuna sincronizzazione
+     * @throws ConnessioneServerException se il server remoto non è raggiungibile
+     */
+    StatoSincronizzazioneDTO getStatoSincronizzazione(Integer idSincronizzazione);
+
+
+    /* ======================================================================
+       CATALOGO INTERESSI E VISUALIZZAZIONE BACHECA NOTIZIE (VBN - GU - GAC )
+       ====================================================================== */
+
+    /**
+     * Restituisce il catalogo gerarchico degli interessi in sola lettura
+     *
+     * @return lista completa interessi del catalogo
+     * @throws ArchivioException in caso di errore durante la lettura del catalogo
+     */
+    List<InteresseDTO> getCatalogoInteressi();
+
+    /**
+     * Recupera le notizie pertinenti agli interessi e alle sorgenti seguite dall'utente.
+     * In modalità offline restituisce fino alle ultime 20 notizie per interesse della copia locale ({@code DG_02})
+     *
+     * @param idUtente identificativo utente
+     * @return lista notizie bacheca
+     * @throws  SessioneScadutaException se la sessione online è scaduta
+     * @throws ArchivioException in caso di errore durante il caricamento
+     */
+    List<NotiziaDTO> getNotizieBacheca(Integer idUtente);
+
+    /**
+     * Recupera le notizie della bacheca dell'utente per una specifica tematica
+     *
+     * @param idUtente identificativo utente
+     * @param tagInteresse tag della tematica su cui filtrare (non nullo nè vuoto)
+     * @return lista delle notizie corrispondenti al tag indicato
+     * @throws SessioneScadutaException se la sessione online è scaduta
+     * @throws ArchivioException in caso di errore durante il caricamento
+     */
+    List<NotiziaDTO> getNotizieBacheca(Integer idUtente, String tagInteresse);
+
+    /**
+     * Recupera il dettaglio completo della notizia, compreso le note editoriali degli esperti
+     *
+     * @param idNotizia identificativo notizia
+     * @return DTO della notizia con la lista delle note esperti
+     * @throws SessioneScadutaException se la sessione online è scaduta
+     * @throws RisorsaNonTrovataException se la notizia non è presente nell'archivio corrente
+     * @throws ArchivioException in caso di errore durante il caricamento
+     */
+    NotiziaDTO getDettaglioNotizia(Integer idNotizia);
+
+    /* ====================================================
+                GESTIONE NOTE ESPERTO (GNE)
+       ==================================================== */
+
+    /**
+     * Salva una nota editoriale associata alla notizia.
+     * Il ruolo Esperto viene verificato lato client e server ({@code SRV})
+     *
+     * @param idUtente identificativo utente
+     * @param idNotizia identificativo notizia
+     * @param request contenuto testuale nota
+     * @return nota creata e persistente
+     * @throws OfflineModeException se il client è offline
+     * @throws SessioneScadutaException se il token di sessione è scaduto
+     * @throws AutorizzazioneException se l'utente non è un Esperto
+     * @throws RisorsaNonTrovataException se la notizia indicata non esiste
+     * @throws ValidazioneException se il testo della nota è vuoto o non valido
+     * @throws ConnessioneServerException se il server remoto è raggiungibile
+     * @throws ArchivioException in caso di errore di persistenza
+     */
+    NotaEspertoDTO inserisciNota(Integer idUtente, Integer idNotizia, NotaRequest request);
+
+    /**
+     * Modifica il testo di una nota esperto precedentemente creata dallo stesso.
+     *
+     * @param idUtente identificativo utente
+     * @param idNota identificativo nota
+     * @param request nuovo testo della nota
+     * @return nota aggiornata
+     * @throws OfflineModeException se il client è offline
+     * @throws SessioneScadutaException se il token di sessione è scaduto
+     * @throws AutorizzazioneException se l'utente non è un Esperto o non è l'autore della nota
+     * @throws RisorsaNonTrovataException se la nota indicata non esiste
+     * @throws ValidazioneException se il testo della nota è vuoto o non valido
+     * @throws ConnessioneServerException se il server remoto è raggiungibile
+     * @throws ArchivioException in caso di errore di persistenza
+     */
+    NotaEspertoDTO modificaNota(Integer idUtente, Integer idNota, NotaRequest request);
+
+    /**
+     * Elimina una nota editoriale pubblicata dall'esperto
+     *
+     * @param idUtente identificativo utente
+     * @param idNota identificativo nota
+     * @throws OfflineModeException se il client è offline
+     * @throws SessioneScadutaException se il token di sessione è scaduto
+     * @throws AutorizzazioneException se l'utente non è un Esperto o non è l'autore della nota
+     * @throws RisorsaNonTrovataException se la nota indicata non esiste
+     * @throws ConnessioneServerException se il server remoto è raggiungibile
+     * @throws ArchivioException in caso di errore di persistenza
+     */
+    void eliminaNota(Integer idUtente, Integer idNota);
 
 }
