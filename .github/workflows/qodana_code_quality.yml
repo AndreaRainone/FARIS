@@ -5,12 +5,13 @@
 
 name: Qodana
 on:
-  workflow_dispatch:
+  workflow_dispatch: null
   pull_request:
+    branches:
+      - main
   push:
     branches:
       - main
-      - ISFARIS-92
 
 jobs:
   qodana:
