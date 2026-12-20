@@ -88,7 +88,8 @@ public class FarisExceptionTest {
                 Arguments.of(new ValidazioneException("Campo mancante"), ValidazioneException.CODICE),
                 Arguments.of(new FeedNonValidoException("URL non valido"), FeedNonValidoException.CODICE),
                 Arguments.of(new FeedNonValidoException("Errore ROME"), FeedNonValidoException.CODICE),
-                Arguments.of(new ConnessioneServerException("Server offline", io), ConnessioneServerException.CODICE)
+                Arguments.of(new ConnessioneServerException("Server offline", io), ConnessioneServerException.CODICE),
+                Arguments.of(new ArchivioException("Errore SQLite"), ArchivioException.CODICE)
         );
     }
 
@@ -109,6 +110,13 @@ public class FarisExceptionTest {
     void connessioneServerExceptionCausaTest(){
         IOException io = new IOException("Connessione rifiutata");
         ConnessioneServerException ex = new ConnessioneServerException("Server offline", io);
+        assertSame(io, ex.getCause());
+    }
+
+    @Test
+    void archivioExceptionCausaTest(){
+        IOException io = new IOException("Errore di SQLite");
+        ArchivioException ex = new ArchivioException("Errore archivio", io);
         assertSame(io, ex.getCause());
     }
 
