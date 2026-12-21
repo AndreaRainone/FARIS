@@ -5,8 +5,12 @@ import it.unisa.nc13.faris.common.domain.StatoSincronizzazione;
 import it.unisa.nc13.faris.common.dto.auth.SessioneDTO;
 import it.unisa.nc13.faris.common.dto.bacheca.InteresseDTO;
 import it.unisa.nc13.faris.common.dto.bacheca.NotaEspertoDTO;
+import it.unisa.nc13.faris.common.dto.bacheca.NotaRequest;
 import it.unisa.nc13.faris.common.dto.bacheca.NotiziaDTO;
+import it.unisa.nc13.faris.common.dto.feed.NuovaSorgenteRequest;
 import it.unisa.nc13.faris.common.dto.feed.SorgenteFeedDTO;
+import it.unisa.nc13.faris.common.dto.feed.StatoSincronizzazioneDTO;
+import it.unisa.nc13.faris.common.dto.utente.AbilitaEspertoRequest;
 import it.unisa.nc13.faris.common.dto.utente.ModificaProfiloRequest;
 import it.unisa.nc13.faris.common.dto.utente.RegistrazioneRequest;
 import it.unisa.nc13.faris.common.dto.utente.UtenteDTO;
@@ -59,7 +63,8 @@ public class FakeArchivioPort implements ArchivioPort{
                 new InteresseDTO("SPORT", "Sport", null),
                 new InteresseDTO("SERIE_A", "Serie A", "SPORT"),
                 new InteresseDTO("TECNOLOGIA", "Tecnologia", null),
-                new InteresseDTO("JAVA", "Java Architecture", "TECNOLOGIA")
+                new InteresseDTO("JAVA", "Java Architecture", "TECNOLOGIA"),
+                new InteresseDTO("ANIOME", "Anime & Manga", null)
         );
 
         //SORGENTI PREDEFINITE
@@ -67,10 +72,10 @@ public class FakeArchivioPort implements ArchivioPort{
         sorgenti.put(2, new SorgenteFeedDTO(2, "https://www.animenewsnetwork.com/all/rss.xml?ann-edition=w", "ANIMENEWSNETWORK", LocalDateTime.now().minusMinutes(5), true));
 
         //UTENTI
-        utenti.put(1, new UtenteDTO(1, "sabryterm", "Sabrina", "Terminiello", LocalDate.of(2004, 6, 16), "Italia", Ruolo.LETTORE, Set.of("ANIME", "Anime & Manga")));
+        utenti.put(1, new UtenteDTO(1, "sabryterm", "Sabrina", "Terminiello", LocalDate.of(2004, 6, 16), "Italia", Ruolo.LETTORE, Set.of("ANIME", "SPORT")));
         passwordPerUsername.put("sabryterm", "sabrina123");
         sorgentiPerUtente.put(1, ConcurrentHashMap.newKeySet());
-        sorgentiPerUtente.get(2).addAll(Set.of(1,2));
+        sorgentiPerUtente.get(1).addAll(Set.of(1,2));
 
         utenti.put(2, new UtenteDTO(2, "nicoletta", "Nicoletta", "Carbone", LocalDate.of(1994, 11, 22), "Italia", Ruolo.ESPERTO, Set.of("ATTUALITA", "TECNOLOGIA")));
         passwordPerUsername.put("nicoletta", "esperto123");
@@ -90,7 +95,7 @@ public class FakeArchivioPort implements ArchivioPort{
                 LocalDateTime.now().minusHours(3), null, List.of()));
 
         note.put(1, new NotaEspertoDTO(1, "Nota di prova dell'esperto sulla notizia tecnica.",
-                LocalDateTime.now().minusHours(1), 2, "Nicoletta", 1));
+                LocalDateTime.now().minusHours(1), 2, "nicoletta", 1));
     }
 
     /**
@@ -143,7 +148,7 @@ public class FakeArchivioPort implements ArchivioPort{
     @Override
     public boolean isUsernameDisponibile(String username){
         checkOnline();
-        return username != null && tokenDisponibili.contains(username.trim());
+        return username != null && !passwordPerUsername.containsKey(username.trim());
     }
 
     @Override
@@ -193,8 +198,153 @@ public class FakeArchivioPort implements ArchivioPort{
         return aggiornato;
     }
 
+    @Override
+    public void aggiornaInteressiUtente(Integer idUtente, Set<String> tagInteressi){
+        checkOnline();
+        UtenteDTO u = trovaUtente(idUtente);
+        utenti.put(idUtente, new UtenteDTO(u.idUtente(), u.username(), u.nome(), u.cognome(),
+                u.dataNascita(), u.nazione(), u.ruolo(), Set.copyOf(tagInteressi)));
+    }
+
+    @Override
+    public UtenteDTO abilitaRuoloEsperto(Integer idUtente, AbilitaEspertoRequest r){
+        checkOnline();
+        UtenteDTO u = trovaUtente(idUtente);
+        if(r == null || r.codiceToken() == null || !tokenDisponibili.remove(r.codiceToken().trim())){
+            throw new TokenNonValidoException("Token non valido o già utilizzato");
+        }
+        UtenteDTO esperto = new UtenteDTO(u.idUtente(), u.username(), u.nome(), u.cognome(),
+                u.dataNascita(), u.nazione(), Ruolo.ESPERTO, u.tagInteressi());
+        utenti.put(idUtente, esperto);
+        return esperto;
+    }
+
+    @Override
+    public void cancellaAccount(Integer idUtente){
+        checkOnline();
+        UtenteDTO u = trovaUtente(idUtente);
+        utenti.remove(idUtente);
+        passwordPerUsername.remove(u.username());
+        sorgentiPerUtente.remove(idUtente);
+        sessioni.values().removeIf(s -> s.idUtente().equals(idUtente));
+        note.values().removeIf(n -> n.idUtente().equals(idUtente));
+    }
+
+    // ========== SORGENTI FEED E SYNC ===========
+
+    @Override
+    public List<SorgenteFeedDTO> getSorgentiSeguite(Integer idUtente){
+        trovaUtente(idUtente);
+        return sorgentiPerUtente.getOrDefault(idUtente, Set.of()).stream()
+                .map(sorgenti::get)
+                .filter(s-> !(s == null))
+                .toList();
+    }
+
+    @Override
+    public StatoSincronizzazioneDTO aggiungiSorgente(Integer idUtente, NuovaSorgenteRequest r){
+        checkOnline();
+        trovaUtente(idUtente);
+        int id = seqId.incrementAndGet();
+        sorgenti.put(id, new SorgenteFeedDTO(id, r.url(), r.nome(), LocalDateTime.now(), false));
+        sorgentiPerUtente.computeIfAbsent(idUtente, k -> ConcurrentHashMap.newKeySet()).add(id);
+        return new StatoSincronizzazioneDTO(seqId.incrementAndGet(), StatoSincronizzazione.COMPLETATA, 0, null);
+    }
+
+    @Override
+    public void eliminaSorgente(Integer idUtente, Integer idSorgente){
+        checkOnline();
+        trovaUtente(idUtente);
+        sorgentiPerUtente.getOrDefault(idUtente, Set.of()).remove(idSorgente);
+    }
+
+    @Override
+    public StatoSincronizzazioneDTO avviaSincronizzazioneManuale(Integer idUtente){
+        checkOnline();
+        trovaUtente(idUtente);
+        return new StatoSincronizzazioneDTO(seqId.incrementAndGet(), StatoSincronizzazione.COMPLETATA, 0, null);
+    }
+
+    @Override
+    public StatoSincronizzazioneDTO getStatoSincronizzazione(Integer idSincronizzazione){
+        checkOnline();
+        return new StatoSincronizzazioneDTO(idSincronizzazione, StatoSincronizzazione.COMPLETATA, 0, null);
+    }
+
+    // ========== BACHECA E NOTE ESPERTO =============
+
+    @Override
+    public List<InteresseDTO> getCatalogoInteressi(){
+        return catalogoInteressi;
+    }
+
+    @Override
+    public List<NotiziaDTO> getNotizieBacheca(Integer idUtente){
+        UtenteDTO u = trovaUtente(idUtente);
+        Set<Integer> seguite = sorgentiPerUtente.getOrDefault(idUtente, Set.of());
+        return notizie.values().stream()
+                .filter(n -> seguite.contains(n.idSorgente()) && u.tagInteressi().contains(n.tagInteresse()))
+                .map(this::conNote)
+                .toList();
+    }
+
+    @Override
+    public List<NotiziaDTO> getNotizieBacheca(Integer idUtente, String tagInteresse){
+        if(tagInteresse == null || tagInteresse.isBlank()){
+            return getNotizieBacheca(idUtente);
+        }
+        trovaUtente(idUtente);
+        Set<Integer> seguite = sorgentiPerUtente.getOrDefault(idUtente, Set.of());
+        return notizie.values().stream()
+                .filter(n -> seguite.contains(n.idSorgente()) && tagInteresse.equals(n.tagInteresse()))
+                .map(this::conNote)
+                .toList();
+    }
+
+    @Override
+    public NotiziaDTO getDettaglioNotizia(Integer idNotizia){
+        NotiziaDTO n = notizie.get(idNotizia);
+        if(n == null){
+            throw new RisorsaNonTrovataException("Notizia non trovata: " + idNotizia);
+        }
+        return conNote(n);
+    }
+
+    @Override
+    public NotaEspertoDTO inserisciNota(Integer idUtente, Integer idNotizia, NotaRequest r){
+        checkOnline();
+        UtenteDTO autore = verificaEsperto(idUtente);
+        if(!notizie.containsKey(idNotizia)){
+            throw new RisorsaNonTrovataException("Notizia non trovata: " + idNotizia);
+        }
+        int id = seqId.incrementAndGet();
+        NotaEspertoDTO nuova = new NotaEspertoDTO(id, r.testo(), LocalDateTime.now(), idUtente, autore.username(), idNotizia);
+        note.put(id, nuova);
+        return nuova;
+    }
+
+    @Override
+    public NotaEspertoDTO modificaNota(Integer idUtente, Integer idNota, NotaRequest r){
+        checkOnline();
+        verificaEsperto(idUtente);
+        NotaEspertoDTO vecchia = trovaNotaProprietaria(idUtente, idNota);
+        NotaEspertoDTO aggiornata = new NotaEspertoDTO(idNota, r.testo(), vecchia.dataPubblicazione(),
+                idUtente, vecchia.autoreUsername(), vecchia.idNotizia());
+        note.put(idNota, aggiornata);
+        return aggiornata;
+    }
+
+    @Override
+    public void eliminaNota(Integer idUtente, Integer idNota){
+        checkOnline();
+        verificaEsperto(idUtente);
+        trovaNotaProprietaria(idUtente, idNota);
+        note.remove(idNota);
+    }
+
 
     // ======== UTILS =========
+
     private void checkOnline(){
         if(!online) {
             throw new OfflineModeException("Operazione non consentita in modalità offline.");
@@ -228,5 +378,31 @@ public class FakeArchivioPort implements ArchivioPort{
         return u;
     }
 
+    private UtenteDTO verificaEsperto(Integer idUtente){
+        UtenteDTO u = trovaUtente(idUtente);
+        if(u.ruolo() != Ruolo.ESPERTO){
+            throw new AutorizzazioneException("Operazione riservata ad utenti Esperti");
+        }
+        return u;
+    }
+
+    private NotaEspertoDTO trovaNotaProprietaria(Integer idUtente, Integer idNota){
+        NotaEspertoDTO n = note.get(idNota);
+        if(n == null){
+            throw new RisorsaNonTrovataException("Nota non trovata: " + idNota);
+        }
+        if(!n.idUtente().equals(idUtente)){
+            throw new AutorizzazioneException("Non puoi modificare o eliminare note di altri esperti");
+        }
+        return n;
+    }
+
+    private NotiziaDTO conNote(NotiziaDTO n){
+        List<NotaEspertoDTO> noteNotizia = note.values().stream()
+                .filter(nota -> nota.idNotizia().equals(n.idNotizia()))
+                .toList();
+        return new NotiziaDTO(n.idNotizia(), n.idSorgente(), n.nomeSorgente(), n.tagInteresse(),
+                n.url(), n.titolo(), n.descrizione(), n.dataPubblicazione(), n.immagine(), noteNotizia);
+    }
 
 }
