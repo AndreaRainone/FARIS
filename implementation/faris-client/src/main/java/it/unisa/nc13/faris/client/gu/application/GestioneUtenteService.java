@@ -1,4 +1,4 @@
-package it.unisa.nc13.faris.common.service;
+package it.unisa.nc13.faris.client.gu.application;
 
 import it.unisa.nc13.faris.common.dto.auth.SessioneDTO;
 import it.unisa.nc13.faris.common.dto.bacheca.InteresseDTO;
@@ -21,7 +21,7 @@ import java.util.Set;
  * @version 1.0
  * @since 1.0
  */
-public interface GUService {
+public interface GestioneUtenteService {
 
     /**
      * Verifica username se disponibile durante la fase di registrazione

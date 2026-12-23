@@ -1,4 +1,4 @@
-package it.unisa.nc13.faris.common.mock;
+package it.unisa.nc13.faris.client.mock;
 
 import it.unisa.nc13.faris.common.domain.Ruolo;
 import it.unisa.nc13.faris.common.domain.StatoSincronizzazione;
@@ -15,7 +15,7 @@ import it.unisa.nc13.faris.common.dto.utente.ModificaProfiloRequest;
 import it.unisa.nc13.faris.common.dto.utente.RegistrazioneRequest;
 import it.unisa.nc13.faris.common.dto.utente.UtenteDTO;
 import it.unisa.nc13.faris.common.exception.*;
-import it.unisa.nc13.faris.common.port.ArchivioPort;
+import it.unisa.nc13.faris.client.per.application.ArchivioPort;
 
 import java.time.Duration;
 import java.time.Instant;
@@ -64,7 +64,7 @@ public class FakeArchivioPort implements ArchivioPort{
                 new InteresseDTO("SERIE_A", "Serie A", "SPORT"),
                 new InteresseDTO("TECNOLOGIA", "Tecnologia", null),
                 new InteresseDTO("JAVA", "Java Architecture", "TECNOLOGIA"),
-                new InteresseDTO("ANIOME", "Anime & Manga", null)
+                new InteresseDTO("ANIME", "Anime & Manga", null)
         );
 
         //SORGENTI PREDEFINITE

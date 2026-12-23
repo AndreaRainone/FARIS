@@ -1,4 +1,4 @@
-package it.unisa.nc13.faris.common.service;
+package it.unisa.nc13.faris.client.gsf.application;
 
 import it.unisa.nc13.faris.common.dto.feed.NuovaSorgenteRequest;
 import it.unisa.nc13.faris.common.dto.feed.SorgenteFeedDTO;
@@ -18,7 +18,7 @@ import java.util.List;
  * @version 1.0
  * @since 1.0
  */
-public interface GSFService {
+public interface GestioneFontiService {
 
     /**
      * Restituisce l'elenco delle sorgenti RSS seguite dall'utente autenticato

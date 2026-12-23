@@ -1,4 +1,4 @@
-package it.unisa.nc13.faris.common.port;
+package it.unisa.nc13.faris.client.gac.application;
 
 import it.unisa.nc13.faris.common.dto.chat.MessaggioChatDTO;
 import it.unisa.nc13.faris.common.exception.LLMException;

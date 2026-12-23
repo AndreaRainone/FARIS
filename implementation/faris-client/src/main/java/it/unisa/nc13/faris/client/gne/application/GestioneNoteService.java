@@ -1,4 +1,4 @@
-package it.unisa.nc13.faris.common.service;
+package it.unisa.nc13.faris.client.gne.application;
 
 import it.unisa.nc13.faris.common.dto.bacheca.NotaEspertoDTO;
 import it.unisa.nc13.faris.common.dto.bacheca.NotaRequest;
@@ -16,7 +16,7 @@ import it.unisa.nc13.faris.common.exception.*;
  * @since 1.0
  */
 
-public interface GNEService {
+public interface GestioneNoteService {
 
     /**
      * Pubblica una nota di approfondimento associata alla notizia ({@code RF_GNE_01})

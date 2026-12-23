@@ -1,4 +1,4 @@
-package it.unisa.nc13.faris.common.mock;
+package it.unisa.nc13.faris.client.mock;
 
 import it.unisa.nc13.faris.common.domain.Ruolo;
 import it.unisa.nc13.faris.common.domain.StatoSincronizzazione;

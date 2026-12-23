@@ -1,8 +1,8 @@
-package it.unisa.nc13.faris.common.mock;
+package it.unisa.nc13.faris.client.mock;
 
 import it.unisa.nc13.faris.common.dto.chat.MessaggioChatDTO;
 import it.unisa.nc13.faris.common.exception.LLMException;
-import it.unisa.nc13.faris.common.port.LLMPort;
+import it.unisa.nc13.faris.client.gac.application.LLMPort;
 
 import java.util.List;
 import java.util.function.Consumer;

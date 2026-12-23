@@ -1,4 +1,4 @@
-package it.unisa.nc13.faris.common.service;
+package it.unisa.nc13.faris.client.aut.application;
 
 import it.unisa.nc13.faris.common.domain.Ruolo;
 import it.unisa.nc13.faris.common.dto.auth.LoginRequest;
@@ -21,7 +21,7 @@ import java.util.Optional;
  * @version 1.0
  * @since 1.0
  */
-public interface AUTService {
+public interface AutenticazioneService {
 
     /**
      * Effettua l'accesso identificandosi sul server remoto oppure, se il client è offline,

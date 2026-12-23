@@ -1,4 +1,4 @@
-package it.unisa.nc13.faris.common.service;
+package it.unisa.nc13.faris.client.gac.application;
 
 import it.unisa.nc13.faris.common.dto.bacheca.NotiziaDTO;
 import it.unisa.nc13.faris.common.dto.chat.MessaggioChatDTO;
@@ -21,7 +21,7 @@ import java.util.function.Consumer;
  * @since 1.0
  */
 
-public interface GACService {
+public interface AssistenteService {
 
     /**
      * Verifica la disponibilità e raggiungibilità del motore LLM

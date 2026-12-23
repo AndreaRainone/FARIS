@@ -1,7 +1,6 @@
 package it.unisa.nc13.faris.common.domain;
 
 import java.time.LocalDateTime;
-import java.util.Objects;
 
 /**
  * Rappresenta una nota editoriale o approfondimento pubblicato da un utente Esperto
@@ -139,14 +138,14 @@ public class NotaEsperto {
 
     @Override
     public boolean equals(Object o) {
-        if (o == null || getClass() != o.getClass()) return false;
-        NotaEsperto that = (NotaEsperto) o;
-        return Objects.equals(idNota, that.idNota);
+        if (this == o) return true;
+        if(!(o instanceof NotaEsperto nota)) return false;
+        return idNota != null && idNota.equals(nota.idNota);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hashCode(idNota);
+        return idNota != null ? idNota.hashCode() : System.identityHashCode(this);
     }
 
 }

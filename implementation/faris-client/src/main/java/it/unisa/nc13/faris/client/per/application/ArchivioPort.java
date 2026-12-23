@@ -1,4 +1,4 @@
-package it.unisa.nc13.faris.common.port;
+package it.unisa.nc13.faris.client.per.application;
 
 import it.unisa.nc13.faris.common.dto.auth.SessioneDTO;
 import it.unisa.nc13.faris.common.dto.bacheca.InteresseDTO;

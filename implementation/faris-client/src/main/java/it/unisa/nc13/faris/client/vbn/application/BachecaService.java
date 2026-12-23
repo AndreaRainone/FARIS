@@ -1,4 +1,4 @@
-package it.unisa.nc13.faris.common.service;
+package it.unisa.nc13.faris.client.vbn.application;
 
 import it.unisa.nc13.faris.common.dto.bacheca.InteresseDTO;
 import it.unisa.nc13.faris.common.dto.bacheca.NotiziaDTO;
@@ -18,7 +18,7 @@ import java.util.List;
  * @version 1.0
  * @since 1.0
  */
-public interface VBNService {
+public interface BachecaService {
 
     /**
      * Carica le notizie della bacheca filtrate in base agli interessi e alle sorgenti seguite dall'utente autenticato ({@code RF_VBN_01})
@@ -32,7 +32,7 @@ public interface VBNService {
     /**
      * Filtra la bacheca con le notizie appartenenti alla tematica specifica ({@code RF_VBN_03}).
      *
-     * @param tagInteresse tematica su cui filtrare (se {@code null} o vuoto è uguale a {@link visualizzaBacheca()})
+     * @param tagInteresse tematica su cui filtrare (se {@code null} o vuoto è uguale a {@link #visualizzaBacheca()} )
      * @return lista notizie filtrate per tag indicato
      * @throws SessioneScadutaException se la sessione online è scaduta
      * @throws ArchivioException in caso di errore nel recupero notizie

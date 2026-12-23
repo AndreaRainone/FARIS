@@ -24,4 +24,11 @@ public record ModificaProfiloRequest(
         String passwordAttuale,
         String nuovaPassword
 ) {
+
+    @Override
+    public String toString() {
+        return "ModificaProfiloRequest[nome=" + nome + ", cognome=" + cognome
+                + ", dataNascita=" + dataNascita + ", nazione=" + nazione
+                + ", passwordAttuale=****, nuovaPassword=****]";
+    }
 }
