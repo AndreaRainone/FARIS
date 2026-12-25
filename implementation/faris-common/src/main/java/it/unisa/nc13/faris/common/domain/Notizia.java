@@ -3,7 +3,6 @@ package it.unisa.nc13.faris.common.domain;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 
 /**
  * Rappresenta un articolo informativo estratto da un feed RSS e classificato per interesse.
@@ -222,13 +221,13 @@ public class Notizia {
 
     @Override
     public boolean equals(Object o) {
-        if (o == null || getClass() != o.getClass()) return false;
-        Notizia notizia = (Notizia) o;
-        return Objects.equals(idNotizia, notizia.idNotizia);
+        if (this == o) return true;
+        if(!(o instanceof Notizia notizia)) return false;
+        return idNotizia != null && idNotizia.equals(notizia.idNotizia);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hashCode(idNotizia);
+        return idNotizia != null ? idNotizia.hashCode() : System.identityHashCode(this);
     }
 }

@@ -1,0 +1,109 @@
+package it.unisa.nc13.faris.client.app;
+
+import it.unisa.nc13.faris.client.gac.application.LLMPort;
+import it.unisa.nc13.faris.client.mock.FakeArchivioPort;
+import it.unisa.nc13.faris.client.mock.FakeLLMPort;
+import it.unisa.nc13.faris.client.navigazione.*;
+import it.unisa.nc13.faris.client.per.application.ArchivioPort;
+import it.unisa.nc13.faris.common.domain.Ruolo;
+import it.unisa.nc13.faris.common.dto.auth.SessioneDTO;
+import javafx.application.Application;
+import javafx.stage.Stage;
+import org.hibernate.Session;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
+
+public class FarisFxApplication extends Application {
+
+    private static final Logger LOG = LoggerFactory.getLogger(FarisFxApplication.class);
+    private static final double MIN_LARGHEZZA = 960;
+    private static final double MIN_ALTEZZA = 640;
+
+    private Navigatore navigatore;
+    private LLMPort llmPort;
+
+    @Override
+    public void start(Stage primaryStage){
+        LOG.info("Avvio client desktop FARIS");
+
+        //Porte applicative: cambiare i mock con le implementazioni appena PER e GAC sono pronte
+        ArchivioPort archivioPort = new FakeArchivioPort();
+        this.llmPort = new FakeLLMPort();
+
+        //stato di sessione provvisorio (da sostituire dopo aver implementato "AutenticazioneService")
+        AtomicReference<SessioneDTO> sessioneCorrente = new AtomicReference<>();
+
+        primaryStage.setMinWidth(MIN_LARGHEZZA);
+        primaryStage.setMaxHeight(MIN_ALTEZZA);
+
+        Dialoghi dialoghi = new DialoghiFx(() -> primaryStage);
+        RegistroViste registroViste = new RegistroVisteFaris();
+        FabbricaController fabbricaController = new FabbricaController();
+        VisualizzatoreSchermate visualizzatore = new VisualizzatoreFx(
+                primaryStage,
+                registroViste,
+                fabbricaController,
+                dialoghi
+        );
+
+        GuardiaNavigazione guardiaSessione = new GuardiaSessione(
+                () -> {
+                    SessioneDTO s = sessioneCorrente.get();
+                    return s != null && archivioPort.verificaValiditaSessione((s.tokenSessione()));
+                },
+                new Destinazione.Login(),
+                () -> {
+                    sessioneCorrente.set(null);
+                    dialoghi.mostraAvviso("Sessione richiesta", "Effettua l'accesso per continuare.");
+                }
+        );
+
+        GuardiaNavigazione guardiaSoloEsperto = new GuardiaSoloEsperto(
+                () -> {
+                    SessioneDTO s = sessioneCorrente.get();
+                    return s != null && s.ruolo() == Ruolo.ESPERTO;
+                },
+                () -> dialoghi.mostraAvviso(
+                        "Accesso riservato",
+                        "La gestione delle note editoriali è riservata agli utenti con ruolo Esperto."
+                )
+        );
+
+        this.navigatore = new NavigatoreConGuardie(visualizzatore, List.of(guardiaSessione, guardiaSoloEsperto));
+
+        registraControllerSegnaposto(fabbricaController, archivioPort, sessioneCorrente, dialoghi);
+
+        primaryStage.setOnCloseRequest(event -> rilasciaRisorse());
+        navigatore.vaiA(new Destinazione.Login());
+    }
+
+    private void registraControllerSegnaposto(FabbricaController fabbrica, ArchivioPort archivioPort, AtomicReference<SessioneDTO> sessioneCorrente, Dialoghi dialoghi){
+        fabbrica.registra(LoginSegnapostoController.class, () -> new LoginSegnapostoController(archivioPort, sessioneCorrente, navigatore, dialoghi));
+        fabbrica.registra(BachecaSegnapostoController.class, () -> new BachecaSegnapostoController(archivioPort, sessioneCorrente, navigatore, dialoghi));
+    }
+
+    @Override
+    public void stop(){
+        rilasciaRisorse();
+        LOG.info("Client FARIS terminato correttamente.");
+    }
+
+    private void rilasciaRisorse(){
+        if(llmPort != null){
+            try{
+                llmPort.interrompiGenerazione();
+            } catch (RuntimeException ex){
+                LOG.warn("Errore durante interruzione LLM in chiusura", ex);
+            }
+        }
+        if(navigatore != null){
+            navigatore.chiudiTutto();
+        }
+    }
+
+
+}
