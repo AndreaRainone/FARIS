@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<StackPane xmlns="http://javafx.com/javafx/21"
+           xmlns:fx="http://javafx.com/fxml/1"
+           fx:controller="it.unisa.nc13.faris.client.app.segnaposto.LoginSegnapostoController"
+           styleClass="sfondo-crema">
+    <padding>
+        <Insets top="32" right="32" bottom="32" left="32"/>
+    </padding>
+
+    <VBox spacing="16" maxWidth="420" maxHeight="440" alignment="CENTER_LEFT" styleClass="card-chiara">
+        <VBox spacing="4" alignment="CENTER">
+            <Label text="FARIS" styleClass="titolo-brand"/>
+            <Label text="Feed Aggregator &amp; Reader Intelligent System" styleClass="sottotitolo"/>
+        </VBox>
+
+        <VBox spacing="6">
+            <Label text="Username" styleClass="etichetta-campo"/>
+            <TextField fx:id="usernameField" promptText="Inserisci il tuo username"/>
+        </VBox>
+
+        <VBox spacing="6">
+            <Label text="Password" styleClass="etichetta-campo"/>
+            <PasswordField fx:id="passwordField" promptText="Inserisci la tua password" onAction="#handleAccedi"/>
+        </VBox>
+
+        <Button text="Accedi" maxWidth="Infinity" defaultButton="true"
+                onAction="#handleAccedi" styleClass="bottone-primario"/>
+
+        <Button text="Crea un nuovo account" maxWidth="Infinity"
+                onAction="#handleRegistrazione" styleClass="bottone-secondario"/>
+
+        <Label fx:id="statoLabel" styleClass="testo-secondario" maxWidth="Infinity" alignment="CENTER"/>
+    </VBox>
+</StackPane>
