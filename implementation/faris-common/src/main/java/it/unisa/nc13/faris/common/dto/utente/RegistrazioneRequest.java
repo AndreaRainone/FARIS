@@ -29,4 +29,12 @@ public record RegistrazioneRequest(
         String codiceToken,
         Set<String> tagInteressi
 ) {
+
+    @Override
+    public String toString() {
+        return "RegistrazioneRequest[username=" + username + ", password=***, nome=" + nome
+                + ", cognome=" + cognome + ", nazione=" + nazione
+                + ", dataNascita=" + dataNascita + ", codiceToken=" + (codiceToken != null ? "****" : "null")
+                + ", tagInteressi=" + tagInteressi + "]";
+    }
 }

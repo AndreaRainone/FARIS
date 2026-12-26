@@ -1,7 +1,6 @@
 package it.unisa.nc13.faris.common.domain;
 
 import java.time.LocalDateTime;
-import java.util.Objects;
 
 /**
  * Rappresenta una sorgente RSS/Atom configurata nel sistema FARIS.
@@ -138,13 +137,14 @@ public class SorgenteFeed {
 
     @Override
     public boolean equals(Object o) {
-        if (o == null || getClass() != o.getClass()) return false;
-        SorgenteFeed that = (SorgenteFeed) o;
-        return Objects.equals(idSorgente, that.idSorgente);
+        if (this == o) return true;
+        if(!(o instanceof SorgenteFeed sorgente)) return false;
+        return idSorgente != null && idSorgente.equals(sorgente.idSorgente);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hashCode(idSorgente);
+        return idSorgente != null ? idSorgente.hashCode() : System.identityHashCode(this);
     }
+
 }

@@ -2,7 +2,6 @@ package it.unisa.nc13.faris.common.domain;
 
 import java.time.LocalDate;
 import java.util.HashSet;
-import java.util.Objects;
 import java.util.Set;
 
 /**
@@ -226,16 +225,17 @@ public class Utente {
         this.idSorgentiSeguite = (idSorgentiSeguite != null) ? new HashSet<>(idSorgentiSeguite) : new HashSet<>();
     }
 
+
     @Override
     public boolean equals(Object o) {
-        if (o == null || getClass() != o.getClass()) return false;
-        Utente utente = (Utente) o;
-        return Objects.equals(idUtente, utente.idUtente);
+        if (this == o) return true;
+        if(!(o instanceof Utente utente)) return false;
+        return idUtente != null && idUtente.equals(utente.idUtente);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hashCode(idUtente);
+        return idUtente != null ? idUtente.hashCode() : System.identityHashCode(this);
     }
 }
 

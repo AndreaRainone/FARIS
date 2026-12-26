@@ -11,4 +11,11 @@ package it.unisa.nc13.faris.common.dto.auth;
  */
 
 public record LoginRequest(String username, String password) {
+    /**
+     * @return Richiesta login con password mascherato
+     */
+    @Override
+    public String toString() {
+        return "LoginRequest[username= " + username + ", password=***]";
+    }
 }
