@@ -1,6 +1,7 @@
 package it.unisa.nc13.faris.client.app.segnaposto;
 
 import it.unisa.nc13.faris.client.navigazione.Destinazione;
+import it.unisa.nc13.faris.client.navigazione.Dialoghi;
 import it.unisa.nc13.faris.client.navigazione.Navigatore;
 import it.unisa.nc13.faris.client.per.application.ArchivioPort;
 import it.unisa.nc13.faris.common.dto.auth.SessioneDTO;

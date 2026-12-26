@@ -42,12 +42,14 @@ public class NavigatoreConGuardie implements Navigatore{
                         visualizzatore.chiudiFinestreSecondarie();
                     }
                     visualizzatore.mostra(corrente);
+                    return;
                 }
                 case EsitoGuardia.Blocca ignored -> {
                     return;
                 }
                 case EsitoGuardia.Reindirizza r -> {
-                    return;
+                    reindirizzato = true;
+                    corrente = r.alternativa();
                 }
             }
         }

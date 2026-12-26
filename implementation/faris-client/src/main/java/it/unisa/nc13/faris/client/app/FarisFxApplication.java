@@ -1,5 +1,7 @@
 package it.unisa.nc13.faris.client.app;
 
+import it.unisa.nc13.faris.client.app.segnaposto.BachecaSegnapostoController;
+import it.unisa.nc13.faris.client.app.segnaposto.LoginSegnapostoController;
 import it.unisa.nc13.faris.client.gac.application.LLMPort;
 import it.unisa.nc13.faris.client.mock.FakeArchivioPort;
 import it.unisa.nc13.faris.client.mock.FakeLLMPort;
@@ -9,12 +11,10 @@ import it.unisa.nc13.faris.common.domain.Ruolo;
 import it.unisa.nc13.faris.common.dto.auth.SessioneDTO;
 import javafx.application.Application;
 import javafx.stage.Stage;
-import org.hibernate.Session;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.List;
-import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 
 public class FarisFxApplication extends Application {

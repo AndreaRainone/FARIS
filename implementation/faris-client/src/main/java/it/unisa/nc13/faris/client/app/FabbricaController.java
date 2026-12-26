@@ -1,6 +1,7 @@
 package it.unisa.nc13.faris.client.app;
 
 import it.unisa.nc13.faris.client.navigazione.Destinazione;
+import it.unisa.nc13.faris.client.navigazione.FactoryControllerVista;
 
 import java.lang.reflect.InvocationTargetException;
 import java.util.HashMap;
