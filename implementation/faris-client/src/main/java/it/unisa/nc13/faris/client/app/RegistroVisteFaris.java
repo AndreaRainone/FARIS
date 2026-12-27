@@ -53,7 +53,7 @@ public class RegistroVisteFaris implements RegistroViste {
             );
 
             case Destinazione.GestioneFonti ignored -> new ConfigurazioneVista(
-                    "/view/gu/gestioneFonti.fxml",
+                    "/view/gsf/gestioneFonti.fxml",
                     "FARIS - Gestione fonti RSS",
                     ModalitaApertura.PRIMARIA
             );
