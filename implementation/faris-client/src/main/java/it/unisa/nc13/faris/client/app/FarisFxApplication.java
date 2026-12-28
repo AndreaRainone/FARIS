@@ -7,6 +7,8 @@ import it.unisa.nc13.faris.client.mock.FakeArchivioPort;
 import it.unisa.nc13.faris.client.mock.FakeLLMPort;
 import it.unisa.nc13.faris.client.navigazione.*;
 import it.unisa.nc13.faris.client.per.application.ArchivioPort;
+import it.unisa.nc13.faris.client.shared.async.EsecutoreAsincrono;
+import it.unisa.nc13.faris.client.shared.async.EsecutoreAsincronoFx;
 import it.unisa.nc13.faris.common.domain.Ruolo;
 import it.unisa.nc13.faris.common.dto.auth.SessioneDTO;
 import javafx.application.Application;
@@ -26,6 +28,9 @@ public class FarisFxApplication extends Application {
     private Navigatore navigatore;
     private LLMPort llmPort;
 
+    private EsecutoreAsincrono esecutoreAsincrono;
+    private GestoreEccezioniClient gestoreEccezioni;
+
     @Override
     public void start(Stage primaryStage){
         LOG.info("Avvio client desktop FARIS");
@@ -38,7 +43,7 @@ public class FarisFxApplication extends Application {
         AtomicReference<SessioneDTO> sessioneCorrente = new AtomicReference<>();
 
         primaryStage.setMinWidth(MIN_LARGHEZZA);
-        primaryStage.setMaxHeight(MIN_ALTEZZA);
+        primaryStage.setMinHeight(MIN_ALTEZZA);
 
         Dialoghi dialoghi = new DialoghiFx(() -> primaryStage);
         RegistroViste registroViste = new RegistroVisteFaris();
@@ -75,6 +80,17 @@ public class FarisFxApplication extends Application {
 
         this.navigatore = new NavigatoreConGuardie(visualizzatore, List.of(guardiaSessione, guardiaSoloEsperto));
 
+        this.gestoreEccezioni = GestoreEccezioniClient.perJavaFx(dialoghi, () -> {
+            if (sessioneCorrente.get() != null){
+                sessioneCorrente.set(null);
+                navigatore.chiudiFinestreSecondarie();
+                navigatore.vaiA(new Destinazione.Login());
+            }
+        });
+
+        this.gestoreEccezioni.installa();
+        this.esecutoreAsincrono = EsecutoreAsincronoFx.perJavaFx(gestoreEccezioni::gestisci, gestoreEccezioni);
+
         registraControllerSegnaposto(fabbricaController, archivioPort, sessioneCorrente, dialoghi);
 
         primaryStage.setOnCloseRequest(event -> rilasciaRisorse());
@@ -102,6 +118,14 @@ public class FarisFxApplication extends Application {
         }
         if(navigatore != null){
             navigatore.chiudiTutto();
+        }
+
+        if(esecutoreAsincrono != null){
+            try{
+                esecutoreAsincrono.arresta();
+            }catch (RuntimeException ex){
+                LOG.warn("Errore durante l'arresto dell'esecutore asincrono", ex);
+            }
         }
     }
 

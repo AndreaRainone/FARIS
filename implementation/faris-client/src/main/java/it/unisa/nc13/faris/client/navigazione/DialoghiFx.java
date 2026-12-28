@@ -58,7 +58,6 @@ public class DialoghiFx implements Dialoghi{
             mostraErrore("Errore", "Si è verificato un errore imprevisto");
             return;
         }
-        LOG.error("Errore applicativo gestito dalla UI", errore);
 
         if(errore instanceof OfflineModeException){
             mostraAvviso("Modalità offline", messaggioSicuro(errore, "Operazione non disponibile in modalità offline."));

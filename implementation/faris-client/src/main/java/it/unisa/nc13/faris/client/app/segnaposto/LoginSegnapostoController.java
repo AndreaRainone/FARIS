@@ -46,7 +46,7 @@ public class LoginSegnapostoController {
     }
 
     @FXML
-    private void inizialize(){
+    private void initialize(){
         usernameField.setText("sabryterm");
         passwordField.setText("sabrina123");
         statoLabel.setText(archivioPort.isOnline() ? "Modalità online attiva" : "Modalità offline attiva");
