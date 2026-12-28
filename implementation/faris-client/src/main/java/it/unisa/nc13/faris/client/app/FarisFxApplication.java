@@ -9,6 +9,8 @@ import it.unisa.nc13.faris.client.navigazione.*;
 import it.unisa.nc13.faris.client.per.application.ArchivioPort;
 import it.unisa.nc13.faris.client.shared.async.EsecutoreAsincrono;
 import it.unisa.nc13.faris.client.shared.async.EsecutoreAsincronoFx;
+import it.unisa.nc13.faris.client.shared.config.CaricatoreConfigurazioneClient;
+import it.unisa.nc13.faris.client.shared.config.ConfigurazioneClient;
 import it.unisa.nc13.faris.common.domain.Ruolo;
 import it.unisa.nc13.faris.common.dto.auth.SessioneDTO;
 import javafx.application.Application;
@@ -17,6 +19,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.List;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 
 public class FarisFxApplication extends Application {
@@ -31,9 +34,34 @@ public class FarisFxApplication extends Application {
     private EsecutoreAsincrono esecutoreAsincrono;
     private GestoreEccezioniClient gestoreEccezioni;
 
+    private final AtomicBoolean risorseRilasciate = new AtomicBoolean(false);
+    private ConfigurazioneClient configurazione;
+
     @Override
     public void start(Stage primaryStage){
+
         LOG.info("Avvio client desktop FARIS");
+
+        primaryStage.setMinWidth(MIN_LARGHEZZA);
+        primaryStage.setMinHeight(MIN_ALTEZZA);
+
+        Dialoghi dialoghi = new DialoghiFx(() -> primaryStage);
+
+        // CONTROLLO CARICAMENTO CONFIGURAZIONE CLIENT
+        try{
+            this.configurazione = CaricatoreConfigurazioneClient.carica();
+            LOG.info(
+                    "Configurazione client caricata: server={}, ollama={}, modello={}, sync={}m",
+                    configurazione.serverBaseUrl(),
+                    configurazione.ollamaBaseUrl(),
+                    configurazione.ollamaModel(),
+                    configurazione.intervalloCopiaLocale().toMinutes()
+            );
+        }catch (RuntimeException ex){
+            LOG.error("Configurazione client non valida", ex);
+            dialoghi.mostraErrore("Errore di configurazione", "Impossibile avviare FARIS: verifica il file config.properties (" + ex.getMessage() + ").");
+            return;
+        }
 
         //Porte applicative: cambiare i mock con le implementazioni appena PER e GAC sono pronte
         ArchivioPort archivioPort = new FakeArchivioPort();
@@ -42,10 +70,6 @@ public class FarisFxApplication extends Application {
         //stato di sessione provvisorio (da sostituire dopo aver implementato "AutenticazioneService")
         AtomicReference<SessioneDTO> sessioneCorrente = new AtomicReference<>();
 
-        primaryStage.setMinWidth(MIN_LARGHEZZA);
-        primaryStage.setMinHeight(MIN_ALTEZZA);
-
-        Dialoghi dialoghi = new DialoghiFx(() -> primaryStage);
         RegistroViste registroViste = new RegistroVisteFaris();
         FabbricaController fabbricaController = new FabbricaController();
         VisualizzatoreSchermate visualizzatore = new VisualizzatoreFx(
@@ -58,7 +82,7 @@ public class FarisFxApplication extends Application {
         GuardiaNavigazione guardiaSessione = new GuardiaSessione(
                 () -> {
                     SessioneDTO s = sessioneCorrente.get();
-                    return s != null && archivioPort.verificaValiditaSessione((s.tokenSessione()));
+                    return s != null && archivioPort.verificaValiditaSessione(s.tokenSessione());
                 },
                 new Destinazione.Login(),
                 () -> {
@@ -109,6 +133,9 @@ public class FarisFxApplication extends Application {
     }
 
     private void rilasciaRisorse(){
+        if (!risorseRilasciate.compareAndSet(false, true)){
+            return;
+        }
         if(llmPort != null){
             try{
                 llmPort.interrompiGenerazione();

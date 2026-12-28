@@ -1,0 +1,62 @@
+server:
+  port: ${FARIS_SERVER_PORT:8080}
+  error:
+    include-stacktrace: never
+    include-message: never
+    include-binding-errors: never
+
+spring:
+  application:
+    name: faris-server
+
+  # Archivio condiviso MySQL tramite Spring Data JPA (SDD §3.3 NOTA_04, §3.4)
+  datasource:
+    url: ${FARIS_DB_URL:jdbc:mysql://localhost:3306/faris?serverTimezone=Europe/Rome}
+    username: ${FARIS_DB_USER}
+    password: ${FARIS_DB_PASSWORD}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: ${FARIS_JPA_DDL_AUTO:validate}
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: Europe/Rome
+
+# Configurazione applicativa FARIS (SRV + SYNC)
+faris:
+  scheduling:
+    enabled: ${FARIS_SCHEDULING_ENABLED:true}
+
+  # Motore LLM locale sul Server FARIS per categorizzazione notizie (SDD §3.3, §3.6)
+  ollama:
+    base-url: ${FARIS_OLLAMA_URL:http://localhost:11434}
+    model: ${FARIS_OLLAMA_MODEL:llama3.2:3b}
+    timeout: 30s
+    max-errori-consecutivi: 3
+    tag-fallback: ALTRO
+
+  # Sottosistema SYNC: scaricamento periodico feed RSS (RF_GSF_04, SDD §3.6)
+  sync:
+    intervallo-periodico: 30m
+    avvia-allo-startup: true
+    feed-connect-timeout: 10s
+    feed-read-timeout: 15s
+    ritenzione-stati: 60m
+
+  # Sottosistema SRV: durata sessione (DG_05, RNF_LEG_03)
+  sessione:
+    durata: 24h
+
+  # Sottosistema SRV: payload copia locale (DG_02, RNF_AF_01)
+  copia-locale:
+    max-notizie-per-interesse: 20
+
+  # Sottosistema SRV: backup giornaliero archivio condiviso (DG_07, RNF_OP_02)
+  backup:
+    abilitato: ${FARIS_BACKUP_ENABLED:true}
+    cron: "${FARIS_BACKUP_CRON:0 0 3 * * *}"
+    directory: ${FARIS_BACKUP_DIR:./backups}
+    giorni-ritenzione: 7

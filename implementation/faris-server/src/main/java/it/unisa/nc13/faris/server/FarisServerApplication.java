@@ -1,7 +1,9 @@
 package it.unisa.nc13.faris.server;
 
+import it.unisa.nc13.faris.server.config.FarisServerProperties;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.scheduling.annotation.EnableAsync;
 import org.springframework.scheduling.annotation.EnableScheduling;
 
@@ -16,6 +18,7 @@ import org.springframework.scheduling.annotation.EnableScheduling;
  * @since 1.0
  */
 @SpringBootApplication
+@EnableConfigurationProperties(FarisServerProperties.class)
 @EnableScheduling
 @EnableAsync
 public class FarisServerApplication {
