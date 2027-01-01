@@ -66,7 +66,7 @@ public class RegistroVisteFaris implements RegistroViste {
 
             case Destinazione.NotaEsperto nota -> new ConfigurazioneVista(
                     "/view/gne/notaEsperto.fxml",
-                    nota.isModifica() ? "Faris - Modifica Nota" : "Faris - Aggiungi Nota",
+                    nota.isModifica() ? "FARIS - Modifica Nota" : "FARIS - Aggiungi Nota",
                     ModalitaApertura.MODALE
             );
         };

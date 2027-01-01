@@ -1,6 +1,8 @@
 package it.unisa.nc13.faris.server.config;
 
 import org.junit.jupiter.api.Test;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 
 import java.nio.file.Path;
 import java.time.Duration;
@@ -53,4 +55,17 @@ public class FarisServerPropertiesTest {
         assertThrows(IllegalArgumentException.class, () -> new FarisServerProperties.Ollama("http://localhost:11434", "llama3.2:3b", Duration.ofSeconds(30), 0, "ALTRO"));
         assertThrows(IllegalArgumentException.class, () -> new FarisServerProperties.Sessione(Duration.ofHours(-1)));
     }
+
+    @Test
+    void durataSessioneDiDefaultVentiquattroOre(){
+        new ApplicationContextRunner()
+                .withUserConfiguration(BindingConfig.class)
+                .run(context -> {
+                    FarisServerProperties props = context.getBean(FarisServerProperties.class);
+                    assertEquals(Duration.ofHours(24), props.sessione().durata());
+                });
+    }
+
+    @EnableConfigurationProperties(FarisServerProperties.class)
+    static class BindingConfig{}
 }

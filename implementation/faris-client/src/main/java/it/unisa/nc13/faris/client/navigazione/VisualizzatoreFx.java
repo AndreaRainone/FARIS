@@ -179,7 +179,7 @@ public class VisualizzatoreFx implements VisualizzatoreSchermate{
     private VistaCaricata caricaFxml(Destinazione destinazione, ConfigurazioneVista config) throws IOException{
         URL risorsa = getClass().getResource(config.percorsoFXML());
         if(risorsa == null){
-            throw new IOException("Risorsa FXML non trovata: ");
+            throw new IOException("Risorsa FXML non trovata: " + config.percorsoFXML());
         }
         FXMLLoader loader = new FXMLLoader(risorsa);
         loader.setControllerFactory(tipo -> factoryController.crea(tipo, destinazione));

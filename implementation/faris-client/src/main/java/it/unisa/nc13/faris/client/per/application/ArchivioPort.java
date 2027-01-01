@@ -183,6 +183,7 @@ public interface ArchivioPort {
      * @throws ValidazioneException se i nuovi dati o password attuale non sono validi
      * @throws ConnessioneServerException se il server remoto è raggiungibile
      * @throws ArchivioException in caso di errore di aggiornamento
+     * @throws TokenNonValidoException se il token non esiste o è già associato a un altro utente
      */
     UtenteDTO abilitaRuoloEsperto(Integer idUtente, AbilitaEspertoRequest request);
 

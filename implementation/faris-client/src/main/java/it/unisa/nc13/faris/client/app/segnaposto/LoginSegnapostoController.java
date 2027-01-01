@@ -8,6 +8,7 @@ import it.unisa.nc13.faris.common.dto.auth.SessioneDTO;
 import it.unisa.nc13.faris.common.exception.FarisException;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
+import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
 
 
@@ -33,7 +34,7 @@ public class LoginSegnapostoController {
     private TextField usernameField;
 
     @FXML
-    private TextField passwordField;
+    private PasswordField passwordField;
 
     @FXML
     private Label statoLabel;

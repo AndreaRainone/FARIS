@@ -86,7 +86,7 @@ public class FakePortTest {
     void registraUtenteTokenValidoAssegnaEspertoTest(){
         RegistrazioneRequest req = new RegistrazioneRequest(
                 "mario", "password123", "Mario", "Rossi",
-                "Italia", LocalDate.of(1998,3,15),
+                LocalDate.of(1998,3,15), "Italia",
                 "ILM-001", Set.of("TECNOLOGIA")
         );
         SessioneDTO sessione = archivio.registraUtente(req);
@@ -97,7 +97,7 @@ public class FakePortTest {
     void registraUtenteConUsernameEsistenteLanciaEccezioneTest(){
         RegistrazioneRequest req = new RegistrazioneRequest(
                 "sabryterm", "sabrina123", "Sabrina", "Terminiello",
-                "Italia", LocalDate.of(2004, 6, 16),
+                LocalDate.of(2004, 6, 16), "Italia",
                 null, Set.of("ANIME")
         );
         assertThrows(ConflittoDatiException.class, () -> archivio.registraUtente(req));

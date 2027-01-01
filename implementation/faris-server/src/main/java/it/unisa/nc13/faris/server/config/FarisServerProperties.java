@@ -130,7 +130,7 @@ public record FarisServerProperties (Ollama ollama, Sync sync, Sessione sessione
      *
      * @param durata durata validità token di sessione (default 24 ore)
      */
-    public record Sessione(@DefaultValue("24") Duration durata){
+    public record Sessione(@DefaultValue("24h") Duration durata){
 
         /**
          * Valida la durata della sessione.
@@ -234,7 +234,7 @@ public record FarisServerProperties (Ollama ollama, Sync sync, Sessione sessione
         try{
             uri = URI.create(pulito);
         } catch (IllegalArgumentException ex){
-            throw new IllegalArgumentException(chiave + " non + un URI valido: " + url, ex);
+            throw new IllegalArgumentException(chiave + " non è un URI valido: " + url, ex);
         }
 
         String schema = uri.getScheme();

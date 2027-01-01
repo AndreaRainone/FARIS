@@ -24,17 +24,20 @@ public record RegistrazioneRequest(
         String password,
         String nome,
         String cognome,
-        String nazione,
         LocalDate dataNascita,
+        String nazione,
         String codiceToken,
         Set<String> tagInteressi
 ) {
 
     @Override
     public String toString() {
-        return "RegistrazioneRequest[username=" + username + ", password=***, nome=" + nome
-                + ", cognome=" + cognome + ", nazione=" + nazione
-                + ", dataNascita=" + dataNascita + ", codiceToken=" + (codiceToken != null ? "****" : "null")
+        return "RegistrazioneRequest[username=" + username
+                + ", password=***, nome=" + nome
+                + ", cognome=" + cognome
+                + ", dataNascita=" + dataNascita
+                + ", nazione=" + nazione
+                + ", codiceToken=" + (codiceToken != null ? "****" : "null")
                 + ", tagInteressi=" + tagInteressi + "]";
     }
 }

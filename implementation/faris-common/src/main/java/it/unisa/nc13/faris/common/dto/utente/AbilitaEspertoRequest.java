@@ -12,4 +12,8 @@ package it.unisa.nc13.faris.common.dto.utente;
 public record AbilitaEspertoRequest(
         String codiceToken
 ) {
+    @Override
+    public String toString() {
+        return "AbilitaEspertoRequest[codice=***]";
+    }
 }

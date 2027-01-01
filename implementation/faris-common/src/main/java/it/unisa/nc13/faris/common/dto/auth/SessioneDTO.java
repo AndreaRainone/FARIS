@@ -23,4 +23,9 @@ public record SessioneDTO(
         Ruolo ruolo,
         Instant scadenza
 ) {
+
+    @Override
+    public String toString(){
+        return "SessioneDTO[token=***, idUtente=" + idUtente + ", scadenza=" + scadenza + "]";
+    }
 }
