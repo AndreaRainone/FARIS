@@ -68,7 +68,7 @@
                 <artifactId>javafx-maven-plugin</artifactId>
                 <version>0.0.8</version>
                 <configuration>
-                    <mainClass>it.unisa.nc13.faris.client.FarisApp</mainClass>
+                    <mainClass>it.unisa.nc13.faris.client.Launcher</mainClass>
                 </configuration>
             </plugin>
 
@@ -92,7 +92,7 @@
                                 <include>it/unisa/nc13/faris/client/gne/application/*.class</include>
                                 <include>it/unisa/nc13/faris/client/gne/interfaces/*ViewModel*.class</include>
                                 <include>it/unisa/nc13/faris/client/gac/application/*.class</include>
-                                <include>it/unisa/nc13/faris/client/gac/adapter/*.class</include>
+                                <include>it/unisa/nc13/faris/client/gac/storage/*.class</include>
                                 <include>it/unisa/nc13/faris/client/gac/interfaces/*ViewModel*.class</include>
                             </includes>
                         </configuration>
@@ -112,7 +112,7 @@
                                 <include>it/unisa/nc13/faris/client/gne/application/*.class</include>
                                 <include>it/unisa/nc13/faris/client/gne/interfaces/*ViewModel*.class</include>
                                 <include>it/unisa/nc13/faris/client/gac/application/*.class</include>
-                                <include>it/unisa/nc13/faris/client/gac/adapter/*.class</include>
+                                <include>it/unisa/nc13/faris/client/gac/storage/*.class</include>
                                 <include>it/unisa/nc13/faris/client/gac/interfaces/*ViewModel*.class</include>
                             </includes>
                             <rules>

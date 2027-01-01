@@ -1,0 +1,12 @@
+spring:
+  datasource:
+    url: ${FARIS_DB_URL:jdbc:mysql://localhost:3306/faris?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Europe/Rome}
+    username: ${FARIS_DB_USER:faris}
+    password: ${FARIS_DB_PASSWORD:faris}
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        format_sql: true

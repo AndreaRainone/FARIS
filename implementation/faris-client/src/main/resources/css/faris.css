@@ -1,0 +1,240 @@
+/* ==========================================================================
+   FARIS - Foglio di stile globale JavaFX
+   Palette: crema caldo (#FFF8DF), card chiare (#FFFFFF), accenti teal (#1B6B63)
+   ========================================================================== */
+
+.root {
+    -fx-font-family: "Segoe UI", "Inter", "Helvetica Neue", Arial, sans-serif;
+    -fx-font-size: 14px;
+    -fx-background-color: #FFF8DF;
+    -fx-text-fill: #232A2E;
+}
+
+.sfondo-crema {
+    -fx-background-color: #FFF8DF;
+}
+
+/* --- Card generiche e login --- */
+.card-chiara {
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 14;
+    -fx-border-color: #E8DFC5;
+    -fx-border-radius: 14;
+    -fx-border-width: 1;
+    -fx-padding: 28;
+    -fx-effect: dropshadow(gaussian, rgba(35, 42, 46, 0.08), 16, 0.1, 0, 4);
+}
+
+.titolo-brand {
+    -fx-font-size: 28px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1B6B63;
+}
+
+.sottotitolo {
+    -fx-font-size: 13px;
+    -fx-text-fill: #5A656B;
+}
+
+.etichetta-campo {
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #3A464C;
+}
+
+.testo-secondario {
+    -fx-font-size: 13px;
+    -fx-text-fill: #647076;
+}
+
+/* --- Campi di input --- */
+.text-field, .password-field {
+    -fx-background-color: #FCFBF7;
+    -fx-border-color: #D6CDB2;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-padding: 9 12;
+}
+
+.text-field:focused, .password-field:focused {
+    -fx-border-color: #1B6B63;
+    -fx-background-color: #FFFFFF;
+}
+
+/* --- Pulsanti --- */
+.bottone-primario {
+    -fx-background-color: #1B6B63;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-weight: bold;
+    -fx-background-radius: 8;
+    -fx-padding: 10 18;
+    -fx-cursor: hand;
+}
+
+.bottone-primario:hover {
+    -fx-background-color: #15564F;
+}
+
+.bottone-secondario {
+    -fx-background-color: #F4EEDB;
+    -fx-text-fill: #232A2E;
+    -fx-font-weight: bold;
+    -fx-border-color: #D8CEB3;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-padding: 9 16;
+    -fx-cursor: hand;
+}
+
+.bottone-secondario:hover {
+    -fx-background-color: #EAE1C5;
+}
+
+.bottone-pericolo {
+    -fx-background-color: #B8423B;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-weight: bold;
+    -fx-background-radius: 8;
+    -fx-padding: 9 16;
+    -fx-cursor: hand;
+}
+
+.bottone-pericolo:hover {
+    -fx-background-color: #9A332D;
+}
+
+/* --- Sidebar e barra superiore bacheca --- */
+.sidebar {
+    -fx-background-color: #164E48;
+    -fx-padding: 22 16;
+}
+
+.sidebar-brand {
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #FFF8DF;
+}
+
+.sidebar-utente {
+    -fx-font-size: 12px;
+    -fx-text-fill: #CBE6E2;
+}
+
+.bottone-menu {
+    -fx-background-color: transparent;
+    -fx-text-fill: #F3FAF8;
+    -fx-alignment: CENTER_LEFT;
+    -fx-padding: 10 12;
+    -fx-background-radius: 8;
+    -fx-cursor: hand;
+}
+
+.bottone-menu:hover {
+    -fx-background-color: rgba(255, 248, 223, 0.14);
+}
+
+.bottone-menu-attivo {
+    -fx-background-color: #1F6F67;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-weight: bold;
+    -fx-alignment: CENTER_LEFT;
+    -fx-padding: 10 12;
+    -fx-background-radius: 8;
+}
+
+.topbar {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: transparent transparent #E8DFC5 transparent;
+    -fx-border-width: 0 0 1 0;
+    -fx-padding: 16 24;
+}
+
+.titolo-sezione {
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1F2A2E;
+}
+
+/* --- Badge stato connessione --- */
+.badge-online {
+    -fx-background-color: #DEF4EC;
+    -fx-text-fill: #14634A;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-padding: 5 12;
+    -fx-background-radius: 999;
+}
+
+.badge-offline {
+    -fx-background-color: #FBE4DC;
+    -fx-text-fill: #9A3B22;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-padding: 5 12;
+    -fx-background-radius: 999;
+}
+
+/* --- Card notizie e Nota dell'Esperto --- */
+.scroll-trasparente {
+    -fx-background-color: transparent;
+    -fx-background: transparent;
+}
+
+.scroll-trasparente > .viewport {
+    -fx-background-color: transparent;
+}
+
+.card-notizia {
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 12;
+    -fx-border-color: #E8DFC5;
+    -fx-border-radius: 12;
+    -fx-padding: 18 20;
+    -fx-effect: dropshadow(gaussian, rgba(35, 42, 46, 0.05), 10, 0.05, 0, 2);
+}
+
+.meta-notizia {
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1B6B63;
+}
+
+.titolo-notizia {
+    -fx-font-size: 17px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1E2528;
+}
+
+.descrizione-notizia {
+    -fx-font-size: 14px;
+    -fx-text-fill: #455157;
+}
+
+.nota-esperto-box {
+    -fx-background-color: #E7F5F2;
+    -fx-border-color: #1B6B63;
+    -fx-border-width: 0 0 0 4;
+    -fx-background-radius: 6;
+    -fx-padding: 10 14;
+}
+
+.nota-esperto-titolo {
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #14534D;
+}
+
+.nota-esperto-testo {
+    -fx-font-size: 13px;
+    -fx-text-fill: #1F3533;
+}
+
+/* --- Dialoghi --- */
+.faris-dialog {
+    -fx-background-color: #FFFDF6;
+}
+
+.faris-dialog .content.label {
+    -fx-font-size: 14px;
+    -fx-text-fill: #232A2E;
+}

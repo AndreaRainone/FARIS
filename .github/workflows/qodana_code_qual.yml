@@ -5,12 +5,13 @@
 
 name: Qodana
 on:
-  workflow_dispatch:
+  workflow_dispatch: null
   pull_request:
+    branches:
+      - main
   push:
     branches:
       - main
-      - ISFARIS-92
 
 jobs:
   qodana:
@@ -38,3 +39,4 @@ jobs:
           upload-result: false
           # quick-fixes available in Ultimate and Ultimate Plus plans
           push-fixes: 'none'
+          args: --baseline,qodana.baseline.sarif.json

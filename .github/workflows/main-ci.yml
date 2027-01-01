@@ -47,6 +47,15 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
+      - name: Upload JaCoCo coverage report (faris-server)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jacoco-report-server
+          path: implementation/faris-server/target/site/jacoco/
+          if-no-files-found: ignore
+          retention-days: 14
+
       - name: Upload JaCoCo coverage report (faris-client)
         if: always()
         uses: actions/upload-artifact@v4
