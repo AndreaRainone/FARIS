@@ -1,6 +1,5 @@
 package it.unisa.nc13.faris.client.shared.async;
 
-import dev.langchain4j.internal.VirtualThreadUtils;
 import javafx.application.Platform;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

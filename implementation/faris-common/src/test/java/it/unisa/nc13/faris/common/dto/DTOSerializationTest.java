@@ -52,14 +52,14 @@ public class DTOSerializationTest {
         NotaEspertoDTO nota = new NotaEspertoDTO(10, "Approfondimento tecnico", LocalDateTime.of(2026, 12, 17, 19, 15), 2, "Alessio", 100);
         NotiziaDTO notizia = new NotiziaDTO(100, 1, "ANSA", "SERIE_A", "https://ansa.it/sport/100", "Risultati giornata", "Sommario articolo", LocalDateTime.of(2026, 12, 17, 18, 30), "https://ansa.it/img/100.jpg", List.of(nota));
         SorgenteFeedDTO sorgente = new SorgenteFeedDTO(1, "https://ansa.it/rss.xml", "ANSA", LocalDateTime.of(2026, 12, 17, 18, 0), true);
-
+        UtenteDTO profilo = new UtenteDTO(1, "sabryterm", "Sabrina", "Terminiello", LocalDate.of(2004,6,16), "Italia", Ruolo.LETTORE, Set.of("ANIME", "SPORT"));
 
         return Stream.of(
                 new ErroreApiDTO("SESSIONE_SCADUTA", "Sessione scaduta", Instant.parse("2026-12-17T20:00:00Z")),
                 new LoginRequest("andrea", "PasswordSegretissima"),
                 new SessioneDTO("tok-abc-123", 1, "andrea", Ruolo.LETTORE, Instant.parse("2026-12-17T20:00:00Z")),
-                new RegistrazioneRequest("andrea", "Pass123!", "Andrea", "Rainone", "Italia", LocalDate.of(1996, 10, 11), null, Set.of("SPORT", "SERIE_A")),
-                new RegistrazioneRequest("nico", "PasswordAhah!", "Nicoletta" , "Carbone", "Italia",LocalDate.of(1994, 11, 22), "GPD-001", Set.of("LEGGE")),
+                new RegistrazioneRequest("andrea", "Pass123!", "Andrea", "Rainone", LocalDate.of(1996, 10, 11), "Italia", null, Set.of("SPORT", "SERIE_A")),
+                new RegistrazioneRequest("nico", "PasswordAhah!", "Nicoletta" , "Carbone",LocalDate.of(1994, 11, 22), "Italia", "GPD-001", Set.of("LEGGE")),
                 new UtenteDTO(1, "nico", "Nicoletta", "Carbone", LocalDate.of(1994, 11, 22), "Italia", Ruolo.ESPERTO, Set.of("ATTUALITA")),
                 new ModificaProfiloRequest("Andrea", "Rainone", LocalDate.of(1996, 10, 11), "Italia", null, null),
                 new AbilitaEspertoRequest("ILM-001"),
@@ -72,7 +72,7 @@ public class DTOSerializationTest {
                 nota,
                 new NotaRequest("Nuovo commento"),
                 notizia,
-                new LocaleDTO(List.of(radice, foglia), List.of(sorgente), List.of(notizia), List.of(nota)),
+                new LocaleDTO(profilo, List.of(radice, foglia), List.of(sorgente), List.of(notizia), List.of(nota)),
                 new MessaggioChatDTO(MessaggioChatDTO.Mittente.UTENTE, "Riassumi l'aritocolo", LocalDateTime.of(2026, 12, 17, 19, 30)),
                 new MessaggioChatDTO(MessaggioChatDTO.Mittente.ASSISTENTE, "Ecco i punti chiave", LocalDateTime.of(2026,12, 12, 19, 31))
 

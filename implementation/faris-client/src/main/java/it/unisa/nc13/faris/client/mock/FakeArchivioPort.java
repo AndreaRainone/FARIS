@@ -21,11 +21,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.UUID;
+import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -94,6 +90,11 @@ public class FakeArchivioPort implements ArchivioPort{
                 "Risultati della giornata di campionato", "Sintesi delle partite del weekend.",
                 LocalDateTime.now().minusHours(3), null, List.of()));
 
+        notizie.put(3, new NotiziaDTO(3, 1, "ANSA", "ATTUALITA", "https://www.ansa.it/attualita/demo",
+                "Nuovo piano nazionale per la mobilità sostenibile",
+                "Sintesi delle misure approvate per trasporti e infrastrutture",
+                LocalDateTime.now().minusHours(4), null, List.of()));
+
         note.put(1, new NotaEspertoDTO(1, "Nota di prova dell'esperto sulla notizia tecnica.",
                 LocalDateTime.now().minusHours(1), 2, "nicoletta", 1));
     }
@@ -160,8 +161,9 @@ public class FakeArchivioPort implements ArchivioPort{
     @Override
     public SessioneDTO registraUtente(RegistrazioneRequest r){
         checkOnline();
-        if(passwordPerUsername.containsKey(r.username())){
-            throw new ConflittoDatiException("Username già esistente: " + r.username());
+        String username = r.username().trim();
+        if(passwordPerUsername.containsKey(username)){
+            throw new ConflittoDatiException("Username già esistente: " + username);
         }
         Ruolo ruolo = Ruolo.LETTORE;
         if(r.codiceToken() != null && !r.codiceToken().isBlank()){
@@ -172,11 +174,16 @@ public class FakeArchivioPort implements ArchivioPort{
         }
 
         int id = seqId.incrementAndGet();
-        UtenteDTO nuovo = new UtenteDTO(id, r.username(), r.nome(), r.cognome(), r.dataNascita(),
+        UtenteDTO nuovo = new UtenteDTO(id, username, r.nome(), r.cognome(), r.dataNascita(),
                 r.nazione(), ruolo, Set.copyOf(r.tagInteressi()));
         utenti.put(id, nuovo);
-        passwordPerUsername.put(r.username(), r.password());
-        sorgentiPerUtente.put(id, new HashSet<>(sorgenti.keySet()));
+        passwordPerUsername.put(username, r.password());
+        Set<Integer> predefinite = ConcurrentHashMap.newKeySet();
+        sorgenti.values().stream()
+                .filter(SorgenteFeedDTO::predefinita)
+                .map(SorgenteFeedDTO::idSorgente)
+                .forEach(predefinite::add);
+        sorgentiPerUtente.put(id, predefinite);
         return creaSessione(nuovo);
     }
 
@@ -245,8 +252,16 @@ public class FakeArchivioPort implements ArchivioPort{
     public StatoSincronizzazioneDTO aggiungiSorgente(Integer idUtente, NuovaSorgenteRequest r){
         checkOnline();
         trovaUtente(idUtente);
+        String urlNormalizzato = r.url().trim();
+        boolean giaSeguita = sorgentiPerUtente.getOrDefault(idUtente, Set.of()).stream()
+                .map(sorgenti::get)
+                .filter(Objects::nonNull)
+                .anyMatch(s -> s.url().trim().equalsIgnoreCase(urlNormalizzato));
+        if(giaSeguita){
+            throw new ConflittoDatiException("Sorgente già seguita: " + urlNormalizzato);
+        }
         int id = seqId.incrementAndGet();
-        sorgenti.put(id, new SorgenteFeedDTO(id, r.url(), r.nome(), LocalDateTime.now(), false));
+        sorgenti.put(id, new SorgenteFeedDTO(id, urlNormalizzato, r.nome(), LocalDateTime.now(), false));
         sorgentiPerUtente.computeIfAbsent(idUtente, k -> ConcurrentHashMap.newKeySet()).add(id);
         return new StatoSincronizzazioneDTO(seqId.incrementAndGet(), StatoSincronizzazione.COMPLETATA, 0, null);
     }
@@ -255,7 +270,10 @@ public class FakeArchivioPort implements ArchivioPort{
     public void eliminaSorgente(Integer idUtente, Integer idSorgente){
         checkOnline();
         trovaUtente(idUtente);
-        sorgentiPerUtente.getOrDefault(idUtente, Set.of()).remove(idSorgente);
+        Set<Integer> seguite = sorgentiPerUtente.get(idUtente);
+        if(seguite == null || !seguite.remove(idSorgente)){
+            throw new RisorsaNonTrovataException("Sorgente non seguita: " + idSorgente);
+        }
     }
 
     @Override
@@ -283,7 +301,10 @@ public class FakeArchivioPort implements ArchivioPort{
         UtenteDTO u = trovaUtente(idUtente);
         Set<Integer> seguite = sorgentiPerUtente.getOrDefault(idUtente, Set.of());
         return notizie.values().stream()
-                .filter(n -> seguite.contains(n.idSorgente()) && u.tagInteressi().contains(n.tagInteresse()))
+                .filter(n -> seguite.contains(n.idSorgente()))
+                .filter(n -> !"ALTRO".equalsIgnoreCase(n.tagInteresse()))
+                .filter(n -> u.tagInteressi().stream()
+                        .anyMatch(tagSeguito -> appartieneA(n.tagInteresse(), tagSeguito)))
                 .map(this::conNote)
                 .toList();
     }
@@ -294,9 +315,12 @@ public class FakeArchivioPort implements ArchivioPort{
             return getNotizieBacheca(idUtente);
         }
         trovaUtente(idUtente);
+        String filtro = tagInteresse.trim();
         Set<Integer> seguite = sorgentiPerUtente.getOrDefault(idUtente, Set.of());
         return notizie.values().stream()
-                .filter(n -> seguite.contains(n.idSorgente()) && tagInteresse.equals(n.tagInteresse()))
+                .filter(n -> seguite.contains(n.idSorgente()))
+                .filter(n -> !"ALTRO".equalsIgnoreCase(n.tagInteresse()))
+                .filter(n -> appartieneA(n.tagInteresse(), filtro))
                 .map(this::conNote)
                 .toList();
     }
@@ -403,6 +427,34 @@ public class FakeArchivioPort implements ArchivioPort{
                 .toList();
         return new NotiziaDTO(n.idNotizia(), n.idSorgente(), n.nomeSorgente(), n.tagInteresse(),
                 n.url(), n.titolo(), n.descrizione(), n.dataPubblicazione(), n.immagine(), noteNotizia);
+    }
+
+    private boolean appartieneA(String tagNotizia, String tagRiferimento){
+        if (tagNotizia == null || tagRiferimento == null){
+            return false;
+        }
+        if(tagNotizia.equalsIgnoreCase(tagRiferimento)){
+            return true;
+        }
+        String corrente = tagNotizia;
+        Set<String> visitati = new HashSet<>();
+        while(corrente != null && visitati.add(corrente)){
+            String padre = trovaPadre(corrente);
+            if(padre != null && padre.equalsIgnoreCase(tagRiferimento)){
+                return true;
+            }
+            corrente = padre;
+        }
+        return false;
+    }
+
+    private String trovaPadre(String tag){
+        return catalogoInteressi.stream()
+                .filter(i -> i.tag().equalsIgnoreCase(tag))
+                .map(InteresseDTO::parentTag)
+                .filter(Objects::nonNull)
+                .findFirst()
+                .orElse(null);
     }
 
 }

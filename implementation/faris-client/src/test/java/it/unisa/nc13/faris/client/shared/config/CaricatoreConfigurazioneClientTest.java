@@ -27,8 +27,6 @@ public class CaricatoreConfigurazioneClientTest {
         assertEquals(7, config.maxGiorniLoginOffline());
         assertTrue(config.isServerLocale());
         assertFalse(config.isServerHttps());
-        assertTrue(config.isServerLocale());
-        assertFalse(config.isServerHttps());
         assertTrue(config.isOllamaLocale());
         assertTrue(config.getSqliteParentDirectory().isPresent());
         assertFalse(config.sqliteDbPath().contains("${user.home}"));

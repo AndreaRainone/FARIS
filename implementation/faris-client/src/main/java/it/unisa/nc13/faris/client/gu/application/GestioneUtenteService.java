@@ -44,7 +44,7 @@ public interface GestioneUtenteService {
     boolean isTokenEspertoValido(String codiceToken);
 
     /**
-     * Registra un nuovo utente. (Lettore se {@code codiceToken} è assente, Esperto dopo aver verificato validità e disponibilità del token.
+     * Registra un nuovo utente. (Lettore se {@code codiceToken} è assente, Esperto dopo aver verificato validità e disponibilità del token).
      * Attiva la sessione, associa le sorgenti feed RSS predefinite
      * ({@code RF_GU_01}, {@code RF_GU_02}, {@code RF_GSF_01})
      *
@@ -69,7 +69,7 @@ public interface GestioneUtenteService {
     UtenteDTO visualizzaAreaUtente();
 
     /**
-     * Modifica dati anagrafici e/o passowrd dell'utente autenticato {@code RF_GU_06})
+     * Modifica dati anagrafici e/o password dell'utente autenticato {@code RF_GU_06})
      *
      * @param request nuovi dati profilo
      * @return profilo utente aggiornato

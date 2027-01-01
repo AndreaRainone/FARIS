@@ -110,7 +110,7 @@ public class BachecaSegnapostoController {
 
     private VBox creaBloccoNotaEsperto(NotaEspertoDTO nota){
         VBox boxNota = new VBox(4);
-        boxNota.getStyleClass().add("nota-esperto-titolo");
+        boxNota.getStyleClass().add("nota-esperto-box");
 
         Label intestazione = new Label("Nota dell'esperto * " + nota.autoreUsername());
         intestazione.getStyleClass().add("nota-esperto-titolo");
@@ -125,7 +125,7 @@ public class BachecaSegnapostoController {
 
     @FXML
     private void handleSezioneNonDisponibile(){
-        dialoghi.mostraInfo("Sessione in preparazione", "Questa schermata verrà collegata con l'implementazione del relativo sottosistema");
+        dialoghi.mostraInfo("Sezione in preparazione", "Questa schermata verrà collegata con l'implementazione del relativo sottosistema");
     }
 
     @FXML

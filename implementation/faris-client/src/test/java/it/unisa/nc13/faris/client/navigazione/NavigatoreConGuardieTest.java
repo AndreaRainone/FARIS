@@ -66,6 +66,7 @@ public class NavigatoreConGuardieTest {
         navigatore.chiudiFinestra(Destinazione.ChatAssistente.class);
         navigatore.chiudiFinestreSecondarie();
         navigatore.chiudiTutto();
+
     }
 
     @Test
