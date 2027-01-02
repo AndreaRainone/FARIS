@@ -7,6 +7,8 @@ import it.unisa.nc13.faris.client.mock.FakeArchivioPort;
 import it.unisa.nc13.faris.client.mock.FakeLLMPort;
 import it.unisa.nc13.faris.client.navigazione.*;
 import it.unisa.nc13.faris.client.per.application.ArchivioPort;
+import it.unisa.nc13.faris.client.per.application.ConnettivitaChecker;
+import it.unisa.nc13.faris.client.per.storage.ConnettivitaCheckerHttp;
 import it.unisa.nc13.faris.client.shared.async.EsecutoreAsincrono;
 import it.unisa.nc13.faris.client.shared.async.EsecutoreAsincronoFx;
 import it.unisa.nc13.faris.client.shared.config.CaricatoreConfigurazioneClient;
@@ -30,6 +32,7 @@ public class FarisFxApplication extends Application {
 
     private Navigatore navigatore;
     private LLMPort llmPort;
+    private ConnettivitaChecker connettivitaChecker;
 
     private EsecutoreAsincrono esecutoreAsincrono;
     private GestoreEccezioniClient gestoreEccezioni;
@@ -115,10 +118,21 @@ public class FarisFxApplication extends Application {
         this.gestoreEccezioni.installa();
         this.esecutoreAsincrono = EsecutoreAsincronoFx.perJavaFx(gestoreEccezioni::gestisci, gestoreEccezioni);
 
+        this.connettivitaChecker = ConnettivitaCheckerHttp.daConfigurazione(configurazione, esecutoreAsincrono);
+
         registraControllerSegnaposto(fabbricaController, archivioPort, sessioneCorrente, dialoghi);
 
         primaryStage.setOnCloseRequest(event -> rilasciaRisorse());
         navigatore.vaiA(new Destinazione.Login());
+
+        avviaVerificaConnettivitaIniziale();
+    }
+
+    private void avviaVerificaConnettivitaIniziale(){
+        esecutoreAsincrono.esegui(
+                connettivitaChecker::verificaRaggiungibilita,
+                online -> LOG.info("Verifica connettività iniziale completata: modalità {}", Boolean.TRUE.equals(online) ? "ONLINE" : "OFFLINE")
+        );
     }
 
     private void registraControllerSegnaposto(FabbricaController fabbrica, ArchivioPort archivioPort, AtomicReference<SessioneDTO> sessioneCorrente, Dialoghi dialoghi){
@@ -135,6 +149,13 @@ public class FarisFxApplication extends Application {
     private void rilasciaRisorse(){
         if (!risorseRilasciate.compareAndSet(false, true)){
             return;
+        }
+        if(connettivitaChecker != null){
+            try{
+                connettivitaChecker.arresta();
+            }catch (RuntimeException ex){
+                LOG.warn("Errore durante l'arresto di ConnettivitaChecker", ex);
+            }
         }
         if(llmPort != null){
             try{
